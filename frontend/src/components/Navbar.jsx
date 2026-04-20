@@ -1,5 +1,4 @@
 import { HelpCircle, LogOut, Search, Settings } from "lucide-react";
-import Logo from "../assets/logo.png";
 import { Link } from "react-router";
 import { useAuthStore } from "../store/authStore";
 import { useState } from "react";
@@ -24,11 +23,9 @@ const Navbar = () => {
   return (
     <nav className="bg-black text-gray-200 flex justify-between items-center p-4 h-20 text-sm md:text-[15px] font-medium text-nowrap">
       <Link to={"/"}>
-        <img
-          src={Logo}
-          alt="Logo"
-          className="w-24 cursor-pointer brightness-125"
-        />
+        <span className="cursor-pointer text-2xl font-black tracking-[0.35em] text-[#e50914]">
+          MOODFLIXET
+        </span>
       </Link>
 
       <ul className="hidden xl:flex space-x-6">
