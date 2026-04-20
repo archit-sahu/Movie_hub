@@ -13,7 +13,9 @@ const App = () => {
   const {fetchUser, fetchingUser} = useAuthStore();
 
   useEffect(() => {
-    fetchUser()
+    fetchUser().catch(() => {
+      // Error handled in store, component will still render
+    });
   }, [fetchUser])
 
   if(fetchingUser){

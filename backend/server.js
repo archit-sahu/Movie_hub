@@ -80,12 +80,16 @@ app.post("/api/login", async (req, res) => {
   const { username, password } = req.body;
 
   try {
+    if (!username || !password) {
+      return res.status(400).json({ message: "Username and password are required." });
+    }
+
     const userDoc = await User.findOne({ username });
     if (!userDoc) {
       return res.status(400).json({ message: "Invalid credentials." });
     }
 
-    const isPasswordValid = await bcryptjs.compareSync(
+    const isPasswordValid = await bcryptjs.compare(
       password,
       userDoc.password
     );

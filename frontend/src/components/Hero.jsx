@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 const Hero = () => {
   const [movie, setMovie] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const options = {
     method: "GET",
     headers: {
@@ -23,14 +25,30 @@ const Hero = () => {
         if (res.results && res.results.length > 0) {
           const randomIndex = Math.floor(Math.random() * res.results.length);
           setMovie(res.results[randomIndex]);
+        } else {
+          setError("No movies found");
         }
+        setLoading(false);
       })
-      .catch((err) => console.error(err));
+      .catch((err) => {
+        console.error(err);
+        setError(err.message);
+        setLoading(false);
+      });
   }, []);
 
-  if (!movie) {
-    return <p>Loading...</p>;
+  if (loading) {
+    return <p className="text-white text-center py-20">Loading hero...</p>;
   }
+
+  if (error) {
+    return <p className="text-red-500 text-center py-20">Failed to load hero: {error}</p>;
+  }
+
+  if (!movie) {
+    return <p className="text-white text-center py-20">No movie available</p>;
+  }
+
   return (
     <div className="text-white relative">
       <img
