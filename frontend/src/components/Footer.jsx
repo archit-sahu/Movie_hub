@@ -4,10 +4,10 @@ const Footer = () => {
   return (
     <div className="text-[#737373] md:px-10">
       <div className="py-20">
-        <p>Developed by John Doe</p>
+        <p>Developed by Archit Sahu</p>
         <p>
-          Read about Netflix TV shows and movies and watch bonus videos on
-          Tudum.com.
+          Read about TV shows and movies and watch bonus videos on
+          moodflixet.com
         </p>
       </div>
       <p className="pb-5">Questions? Contact us.</p>

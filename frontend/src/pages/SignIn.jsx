@@ -14,7 +14,7 @@ const SignIn = () => {
     try {
       const { message } = await login(username, password);
       toast.success(message);
-      navigate("/");
+      navigate("/verify-otp");
     } catch (error) {
       console.log(error);
     }
@@ -52,7 +52,7 @@ const SignIn = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-[#e50914] text-white py-2 rounded text-base hover:opacity-90 cursor-pointer"
+            className="w-full bg-[#e50914] text-white py-2 rounded text-base hover:opacity-90 cursor-pointer disabled:opacity-60"
           >
             Sign In
           </button>

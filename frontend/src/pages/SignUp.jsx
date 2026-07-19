@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router";
 import { useAuthStore } from "../store/authStore";
+import toast from "react-hot-toast";
 
 const SignUp = () => {
   const navigate = useNavigate();
@@ -13,8 +14,9 @@ const SignUp = () => {
     e.preventDefault();
 
     try {
-      await signup(username, email, password);
-      navigate("/");
+      const { message } = await signup(username, email, password);
+      toast.success(message);
+      navigate("/verify-otp");
     } catch (error) {
       console.log(error);
     }
@@ -59,7 +61,7 @@ const SignUp = () => {
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full bg-[#e50914] text-white py-2 rounded text-base hover:opacity-90 cursor-pointer"
+            className="w-full bg-[#e50914] text-white py-2 rounded text-base hover:opacity-90 cursor-pointer disabled:opacity-60"
           >
             Sign Up
           </button>

@@ -77,58 +77,73 @@ const AIRecommendations = () => {
   };
 
   const generateRecommendations = async () => {
-    if (!inputs) {
-      toast("Please enter your inputs.");
+    const hasMissingInput = steps.some(({ name }) => !inputs[name]);
+    if (hasMissingInput) {
+      toast.error("Please complete all steps first.");
+      return;
     }
 
     setIsLoading(true);
 
-    const userPrompt = `Given the following user inputs:
+    const userPrompt = `
+You are a movie recommendation engine.
 
-- Decade: ${inputs.decade}
-- Genre: ${inputs.genre}
-- Language: ${inputs.language}
-- Length: ${inputs.length}
-- Mood: ${inputs.mood}
+Based on these preferences:
 
-Recommend 10 ${inputs.mood.toLowerCase()} ${
-      inputs.language
-    }-language ${inputs.genre.toLowerCase()} movies released in the ${
-      inputs.decade
-    } with a runtime between ${
-      inputs.length
-    }. Return the list as plain JSON array of movie titles only, No extra text, no explanations, no code blocks, no markdown, just the JSON array.
-    example:
+Genre: ${inputs.genre}
+Mood: ${inputs.mood}
+Decade: ${inputs.decade}
+Language: ${inputs.language}
+Length: ${inputs.length}
+
+Recommend exactly 10 movies.
+
+Return ONLY a valid JSON array.
+
+Rules:
+- Exactly 10 movie titles.
+- No explanations.
+- No markdown.
+- No numbering.
+- No code block.
+- No extra text.
+
+Example:
 [
-  "Movie Title 1",
-  "Movie Title 2",
-  "Movie Title 3",
-  "Movie Title 4",
-  "Movie Title 5",
-  "Movie Title 6",
-  "Movie Title 7",
-  "Movie Title 8",
-  "Movie Title 9",
-  "Movie Title 10"
-]`;
-
-    const result = await getAIRecommendation(userPrompt);
+  "Inception",
+  "Interstellar",
+  "The Dark Knight",
+  "Drive",
+  "Looper",
+  "Source Code",
+  "Edge of Tomorrow",
+  "Upgrade",
+  "Wind River",
+  "Mad Max: Fury Road"
+]
+`;
+    const { data, error } = await getAIRecommendation(userPrompt);
 
     setIsLoading(false);
 
-    if (result) {
-      const cleanedResult = result
-        .replace(/```json\n/i, "")
-        .replace(/\n```/i, "");
+    if (data) {
+      const cleanedResult = data
+        .replace(/```json\s*/i, "")
+        .replace(/```/g, "")
+        .trim();
+
       try {
         const recommendationArray = JSON.parse(cleanedResult);
-        setRecommendation(recommendationArray);
+        setRecommendation(
+          Array.isArray(recommendationArray) ? recommendationArray : []
+        );
         console.log(recommendationArray);
       } catch (error) {
         console.log("Error: ", error);
+        toast.error("AI returned an invalid response. Please try again.");
       }
     } else {
-      toast.error("Failed to get recommendations.");
+      toast.error(error || "Failed to get recommendations.");
     }
   };
   return (

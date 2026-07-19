@@ -12,11 +12,13 @@ export const useAuthStore = create((set) => ({
   error: null,
   message: null,
   fetchingUser: true,
+  otpContext: null,
+  devOtp: null,
 
   // functions
 
   signup: async (username, email, password) => {
-    set({ isLoading: true, message: null });
+    set({ isLoading: true, message: null, error: null });
 
     try {
       const response = await axios.post(`${API_URL}/signup`, {
@@ -25,11 +27,24 @@ export const useAuthStore = create((set) => ({
         password,
       });
 
-      set({ user: response.data.user, isLoading: false });
+      const { message, purpose, devOtp } = response.data;
+
+      set({
+        isLoading: false,
+        message,
+        otpContext: {
+          username,
+          email,
+          purpose,
+        },
+        devOtp: devOtp || null,
+      });
+
+      return response.data;
     } catch (error) {
       set({
         isLoading: false,
-        error: error.response.data.message || "Error Signing up",
+        error: error.response?.data?.message || "Error Signing up",
       });
 
       throw error;
@@ -45,19 +60,95 @@ export const useAuthStore = create((set) => ({
         password,
       });
 
-      const { user, message } = response.data;
+      const { message, email, purpose, devOtp } = response.data;
 
       set({
-        user,
         message,
         isLoading: false,
+        otpContext: {
+          username,
+          email,
+          purpose,
+        },
+        devOtp: devOtp || null,
       });
 
-      return { user, message };
+      return response.data;
     } catch (error) {
       set({
         isLoading: false,
-        error: error.response.data.message || "Error logging in",
+        error: error.response?.data?.message || "Error logging in",
+      });
+
+      throw error;
+    }
+  },
+
+  verifyOtp: async (otp) => {
+    set({ isLoading: true, error: null, message: null });
+
+    try {
+      const otpContext = useAuthStore.getState().otpContext;
+
+      if (!otpContext) {
+        throw new Error("No pending OTP verification found.");
+      }
+
+      const response = await axios.post(`${API_URL}/verify-otp`, {
+        email: otpContext.email,
+        purpose: otpContext.purpose,
+        otp,
+      });
+
+      set({
+        user: response.data.user,
+        message: response.data.message,
+        isLoading: false,
+        otpContext: null,
+        devOtp: null,
+      });
+
+      return response.data;
+    } catch (error) {
+      set({
+        isLoading: false,
+        error: error.response?.data?.message || error.message || "Error verifying OTP",
+      });
+
+      throw error;
+    }
+  },
+
+  resendOtp: async () => {
+    set({ isLoading: true, error: null, message: null });
+
+    try {
+      const otpContext = useAuthStore.getState().otpContext;
+
+      if (!otpContext) {
+        throw new Error("No pending OTP verification found.");
+      }
+
+      const response = await axios.post(`${API_URL}/resend-otp`, {
+        email: otpContext.email,
+        purpose: otpContext.purpose,
+      });
+
+      set((state) => ({
+        isLoading: false,
+        message: response.data.message,
+        devOtp: response.data.devOtp || null,
+        otpContext: {
+          ...state.otpContext,
+          purpose: response.data.purpose || state.otpContext?.purpose,
+        },
+      }));
+
+      return response.data;
+    } catch (error) {
+      set({
+        isLoading: false,
+        error: error.response?.data?.message || error.message || "Error resending OTP",
       });
 
       throw error;
@@ -70,7 +161,7 @@ export const useAuthStore = create((set) => ({
     try {
       const response = await axios.get(`${API_URL}/fetch-user`);
       set({ user: response.data.user, fetchingUser: false });
-    } catch (error) {
+    } catch {
       set({
         fetchingUser: false,
         error: null,
@@ -90,6 +181,8 @@ export const useAuthStore = create((set) => ({
         isLoading: false,
         user: null,
         error: null,
+        otpContext: null,
+        devOtp: null,
       });
 
       return { message };
@@ -102,4 +195,6 @@ export const useAuthStore = create((set) => ({
       throw error;
     }
   },
+
+  clearOtpContext: () => set({ otpContext: null, devOtp: null, error: null }),
 }));

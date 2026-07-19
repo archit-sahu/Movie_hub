@@ -24,7 +24,7 @@ const Navbar = () => {
     <nav className="bg-black text-gray-200 flex justify-between items-center p-4 h-20 text-sm md:text-[15px] font-medium text-nowrap">
       <Link to={"/"}>
         <span className="cursor-pointer text-2xl font-black tracking-[0.35em] text-[#e50914]">
-          MOODFLIXET
+          MOODFLIX
         </span>
       </Link>
 
@@ -43,7 +43,7 @@ const Navbar = () => {
           <input
             type="text"
             className="bg-[#333333] px-4 py-2 rounded-full min-w-72 pr-10 outline-none"
-            placeholder="Search..."
+            placeholder="Search..."        
           />
           <Search className="absolute top-2 right-4 w-5 h-5" />
         </div>
