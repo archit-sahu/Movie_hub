@@ -4,9 +4,6 @@ This is a fully functional, fullstack **Netflix Clone** built with the **MERN st
 
 > ✅ This project is complete — from frontend to backend to AI integration and deployment. It’s built to teach and showcase real-world skills.
 
-**📺 Watch the Full YouTube Tutorial Series**
-[https://youtu.be/Y5YVfD1dVkk?si=YeXh48ULSnwy69HN](https://youtu.be/Y5YVfD1dVkk?si=YeXh48ULSnwy69HN)
-
 **📆 Live Demo**: [https://aiflix-1.onrender.com/](https://aiflix-1.onrender.com/)
 
 ---
@@ -60,8 +57,7 @@ This is a fully functional, fullstack **Netflix Clone** built with the **MERN st
 1. **Clone the Repository**
 
 ```bash
-git clone https://github.com/ezeigboemmanuel/AIFlix.git
-cd AIFlix
+git clone https://github.com/archit-sahu/Movie_hub.git
 ```
 
 2. **Install Frontend Dependencies**
